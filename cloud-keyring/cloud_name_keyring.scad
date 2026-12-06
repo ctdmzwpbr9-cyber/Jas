@@ -5,6 +5,8 @@
 //  The cloud grows with the name: a longer name gives a longer cloud
 //  with MORE cloud bumps (not a stretched one), and the height always
 //  follows the letter size, so every name stays in proportion.
+//  Puffs vary in size and height around one big off-centre puff, so
+//  the cloud looks natural rather than symmetrical.
 //
 //  The name prints as separate pieces that drop into a shallow pocket
 //  in the cloud and are glued in, standing slightly proud of the top.
@@ -31,8 +33,12 @@ bump_size = 1.0; // [0.6:0.05:1.5]
 bump_density = 1.0; // [0.6:0.05:1.6]
 // Space between the name and the edge of the cloud
 cloud_padding = 1.0; // [0.6:0.05:2]
+// How natural / lopsided the cloud is (0 = neat and even, 1 = wild)
+natural = 0.75; // [0:0.05:1]
 // Change this number for a differently shaped cloud
-cloud_style = 1; // [1:1:20]
+cloud_style = 1; // [1:1:50]
+// Mirror the cloud shape left-to-right (the name and hole stay put)
+flip_cloud = false;
 // Fine-tune the cloud length in mm if your name looks too tight or loose
 length_adjust = 0; // [-20:0.5:20]
 // Roundness of the cloud's top edge in mm
@@ -139,48 +145,93 @@ inner = th + clear;                     // the outline never comes closer than t
 function rnd(i) = (sin(i * 127.1 + cloud_style * 311.7) * 43758.5453) % 1;  // -1..1
 function r01(i) = abs(rnd(i));                                              //  0..1
 
-// --- top puffs: big, and more of them as the name gets longer ---
-top_R     = s * 0.85 * bump_size;
-top_pitch = top_R * 1.7 / bump_density;
-top_span  = max(0, tw - s * 0.5);
+nat = natural;                          // 0 = tidy and even, 1 = wild
+fl  = flip_cloud ? -1 : 1;              // mirror the puffs left/right
+
+// --- top puffs: more of them as the name gets longer ---
+top_R     = s * 0.88 * bump_size;
+top_pitch = top_R * 1.55 / bump_density;
+top_span  = max(0, tw - s * 0.4);
 n_top     = max(2, round(top_span / top_pitch) + 1);
 top_p     = top_span / (n_top - 1);
-top_r = [for (i = [0 : n_top - 1])
-            let (mid = 1 - abs((i + 0.5) / n_top - 0.5) * 2)   // 1 in the middle
-            top_R * (0.88 + 0.18 * r01(i) + 0.14 * mid)];
-top_x = [for (i = [0 : n_top - 1])
-            -top_span / 2 + top_p * i
-            + ((i > 0 && i < n_top - 1) ? top_p * 0.12 * rnd(i + 40) : 0)];
-// lift each puff just enough that the dip next to it still clears the name
-function dip(r, p) = sqrt(max(0, r * r - p * p / 4));
-top_y = [for (i = [0 : n_top - 1])
-            inner - dip(min(top_r[i], i > 0 ? top_r[i-1] : top_r[i]), top_p)
-            + s * 0.12 * bump_size];
 
-// --- bottom: smaller, gentler scallops ---
-bot_R     = s * 0.55;
-bot_pitch = bot_R * 1.5;
+// one big "hero" puff, deliberately off-centre (left or right third)
+hero_u = r01(7) < 0.5 ? 0.22 + 0.15 * r01(8) : 0.63 + 0.15 * r01(8);
+// the cloud rises gently towards one end
+tilt   = nat * 0.18 * rnd(9);
+
+top_x = [for (i = [0 : n_top - 1])
+            fl * (-top_span / 2 + top_p * i
+                  + top_p * 0.24 * nat * rnd(i + 40)
+                    * ((i == 0 || i == n_top - 1) ? 0.5 : 1))];
+// hero bump strength at puff i (about one puff wide), plus a smaller
+// second bump on the other side of long clouds
+hero2_u = 1 - hero_u + 0.1 * rnd(10);
+function hero(i) =
+    let (n = max(1, n_top - 1))
+    exp(-pow((i - hero_u * n) / 0.85, 2))
+    + (n_top >= 4 ? 0.45 * exp(-pow((i - hero2_u * n) / 0.8, 2)) : 0);
+
+top_r = [for (i = [0 : n_top - 1])
+            let (u    = n_top == 1 ? 0.5 : i / (n_top - 1),
+                 hero = hero(i))
+            top_R * (1 - 0.12 * nat + 0.32 * nat * r01(i))
+                  * (1 + (0.1 + 0.35 * nat) * hero)
+                  * (1 + tilt * (u - 0.5))];
+
+// each puff reaches across to meet its neighbours, sharing the gap by size
+function reach(i, j, x, r) =
+    abs(x[j] - x[i]) * r[i] / (r[i] + r[j]);
+function top_reach(i) = max(
+    i > 0         ? reach(i, i - 1, top_x, top_r) : 0,
+    i < n_top - 1 ? reach(i, i + 1, top_x, top_r) : 0);
+// how high the top of each puff reaches: the hero puff is tallest
+function top_peak(i) = inner + s * bump_size *
+    (0.42 + 0.25 * nat * r01(i + 20) + 0.6 * nat * hero(i));
+// lift each puff so the dips next to it still clear the name, and so it
+// reaches its peak height
+top_y = [for (i = [0 : n_top - 1])
+            let (u    = n_top == 1 ? 0.5 : i / (n_top - 1),
+                 h    = min(top_reach(i), top_r[i] * 0.93))
+            max(inner - sqrt(top_r[i] * top_r[i] - h * h) + s * 0.06,   // dips clear the name
+                top_peak(i) - top_r[i])];                               // uneven tops
+
+// --- bottom: flatter base with a few soft, uneven lumps ---
+bot_R     = s * (0.55 + 0.25 * natural);
+bot_pitch = bot_R * (1.5 + 0.35 * natural);
 bot_span  = tw + s * 0.4;
 n_bot     = max(3, round(bot_span / bot_pitch) + 1);
 bot_p     = bot_span / (n_bot - 1);
-bot_r = [for (i = [0 : n_bot - 1]) bot_R * (0.9 + 0.2 * r01(i + 80))];
-bot_x = [for (i = [0 : n_bot - 1]) -bot_span / 2 + bot_p * i];
-bot_y = [for (i = [0 : n_bot - 1]) -inner + dip(bot_R * 0.9, bot_p) - s * 0.03];
+bot_r = [for (i = [0 : n_bot - 1]) bot_R * (0.95 - 0.3 * nat + 0.6 * nat * r01(i + 80))];
+bot_x = [for (i = [0 : n_bot - 1])
+            fl * (-bot_span / 2 + bot_p * i + bot_p * 0.25 * nat * rnd(i + 60))];
+function bot_reach(i) = max(
+    i > 0         ? reach(i, i - 1, bot_x, bot_r) : 0,
+    i < n_bot - 1 ? reach(i, i + 1, bot_x, bot_r) : 0);
+// how far each lump hangs down
+function bot_low(i) = -inner - s * (0.1 + 0.22 * nat * r01(i + 100));
+bot_y = [for (i = [0 : n_bot - 1])
+            let (h = min(bot_reach(i), bot_r[i] * (0.93 - 0.2 * nat)))
+            min(-inner + sqrt(bot_r[i] * bot_r[i] - h * h) - s * 0.03,  // dips clear the name
+                bot_low(i) + bot_r[i])];                                // uneven lumps
 
-// --- round end puffs ---
-end_r = inner * 1.0;
-end_x = half + s * 0.12;
-end_y = -s * 0.08;
+// --- round end puffs, different on each side ---
+// index 0 = left, 1 = right
+end_r = [for (k = [0, 1]) inner * (1 + 0.28 * nat * r01(30 + k))];
+end_x = [for (k = [0, 1]) half + s * (0.12 + 0.18 * nat * r01(34 + k))];
+end_y = [for (k = [0, 1]) -s * 0.08 + s * 0.14 * nat * rnd(32 + k)];
+function end_pos(k) = [(k == 0 ? -1 : 1) * end_x[k], end_y[k]];
 
 // --- keyring hole, in its own little puff at one end ---
 hole_r   = hole_diameter / 2;
+hole_sgn = hole_side == "right" ? 1 : -1;
+hk       = hole_side == "right" ? 1 : 0;   // which end puff it joins
 gap      = s * 0.25;                    // clear space between hole and name
 hlobe_r  = max(s * 0.62, hole_r + hole_wall);
-hlobe_dx = max(end_x + end_r * 0.45,
+hlobe_dx = max(end_x[hk] + end_r[hk] * 0.45,
                half + gap + hlobe_r - hole_wall);
 hole_dx  = hlobe_dx - hlobe_r + hole_wall + hole_r;
-hlobe_y  = end_y + s * 0.04;
-hole_sgn = hole_side == "right" ? 1 : -1;
+hlobe_y  = end_y[hk] + s * 0.04;
 
 module puff(x, y, r) translate([x, y]) circle(r = r);
 
@@ -189,11 +240,11 @@ module cloud_raw2d() {
     hull() {
         for (i = [0 : n_top - 1]) puff(top_x[i], top_y[i], s * 0.1);
         for (i = [0 : n_bot - 1]) puff(bot_x[i], bot_y[i], s * 0.1);
-        for (sx = [-1, 1]) puff(sx * end_x, end_y, s * 0.1);
+        for (k = [0, 1]) translate(end_pos(k)) circle(r = s * 0.1);
     }
     for (i = [0 : n_top - 1]) puff(top_x[i], top_y[i], top_r[i]);
     for (i = [0 : n_bot - 1]) puff(bot_x[i], bot_y[i], bot_r[i]);
-    for (sx = [-1, 1])        puff(sx * end_x, end_y, end_r);
+    for (k = [0, 1])          translate(end_pos(k)) circle(r = end_r[k]);
     if (hole_side != "none")  puff(hole_sgn * hlobe_dx, hlobe_y, hlobe_r);
     // safety net: always cover the real letters even if the estimate is off
     offset(r = clear * 0.6) hull() inlay2d();
@@ -263,7 +314,7 @@ module letters3d() {
 
 // lowest point of the cloud, used to lay the letters out beside it
 cloud_bottom = min(concat([for (i = [0 : n_bot - 1]) bot_y[i] - bot_r[i]],
-                          [end_y - end_r]));
+                          [for (k = [0, 1]) end_y[k] - end_r[k]]));
 
 // ---------------------------------------------------------------------
 //  Output

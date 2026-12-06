@@ -8,6 +8,10 @@ A cloud-shaped keyring with a name inlay, made in OpenSCAD for MakerWorld's
 - **The cloud grows with the name.** A longer name gives a longer cloud with
   *more* puffs. It is not stretched: puff size and cloud height always follow
   the letter size, so every name stays in proportion.
+- **Natural, lopsided clouds.** Each cloud has one big puff set off-centre,
+  puffs of uneven size and height, a gently lumpy base and different ends.
+  `cloud_style` picks a different random cloud. The name always keeps at least
+  1 mm of cloud around it (tested over 500 name, style and font combinations).
 - **The name is a separate print.** It drops into a shallow pocket in the cloud
   and is glued in, standing slightly proud of the surface. Print it in a
   different colour without needing an AMS.
@@ -22,7 +26,9 @@ A cloud-shaped keyring with a name inlay, made in OpenSCAD for MakerWorld's
 | Cloud | `cloud_thickness` | Body thickness (default 4 mm). |
 | | `bump_size`, `bump_density` | How big the puffs are and how many there are. |
 | | `cloud_padding` | Space between the name and the edge. |
-| | `cloud_style` | Change the number to get a differently shaped cloud. |
+| | `natural` | How lopsided and natural the cloud is: 0 is neat and even, 1 is wild (default 0.75). |
+| | `cloud_style` | Change the number (1 to 50) to get a differently shaped cloud. |
+| | `flip_cloud` | Mirror the cloud shape left to right. The name and hole stay where they are. |
 | | `length_adjust` | Fine-tune the length if a name looks tight or loose. |
 | | `edge_round` | Rounded top edge. |
 | Name inlay | `pocket_depth` | How deep the name sits in the cloud (default 1 mm). |

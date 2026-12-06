@@ -1,7 +1,8 @@
 # Textured bubble letters
 
 > Also here: **[Garden Friends sensory puzzle](#garden-friends-sensory-puzzle-3d-print)**, a
-> 3D-printable sensory toy set (`sensory3d/`).
+> 3D-printable sensory toy set (`sensory3d/`), and a parametric
+> **[cloud name keyring](cloud-keyring/README.md)** for MakerWorld (`cloud-keyring/`).
 
 This repo has two tools:
 

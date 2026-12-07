@@ -69,3 +69,12 @@ the edge. To add a font, put its `.ttf` in a folder, add it to
 `tools/make_width_table.py`, and paste the output over the table.
 
 `out/` has example STLs for "Olivia".
+
+## Using your own fonts (desktop OpenSCAD)
+
+`cloud_name_keyring_mint_lemon.scad` is a copy set up for the Mint Lemon fonts.
+Put the font `.ttf` files in the same folder as the `.scad` file. The `use <...>`
+lines at the top load them without installing anything. For any other font, add
+a `use <YourFont.ttf>` line and type the font's name in `custom_font`. Keep that
+copy on your computer: MakerWorld can't use fonts you supply, and font files
+must not be shared or uploaded.

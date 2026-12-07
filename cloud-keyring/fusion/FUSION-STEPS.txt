@@ -33,7 +33,9 @@ What it does
      Big word font .. e.g. Mint Lemon Serif      (exact spelling)
      CAPITALS ....... off - Mint Lemon's own tall letters give the look
    Script on top (duo) group - defaults copy the Mint Lemon sample:
-     Script word .... blank = same as the name (or e.g. a surname)
+     Script word .... blank = same as the name (or e.g. a surname).
+                      Swash glyphs: type their FontDrop code in curly
+                      brackets, e.g. {E001}olivia{E002}
      Script font .... e.g. Mint Lemon Signature
      Lower case ..... on (olivia, like "mint" / "lemon" in the sample)
      Script size .... 0.65 = 65% of the big word

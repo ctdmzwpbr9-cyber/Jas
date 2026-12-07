@@ -569,6 +569,13 @@ def build(p):
 # ---------------------------------------------------------------------------
 
 
+def _codes(text):
+    """Turn {E001}-style codes (from FontDrop / Character Map) into the real
+    characters, so swash glyphs can be typed into the dialog."""
+    import re
+    return re.sub(r'\{(?:U\+)?([0-9A-Fa-f]{4,6})\}', lambda m: chr(int(m.group(1), 16)), text)
+
+
 class _CreatedHandler(adsk.core.CommandCreatedEventHandler):
     def notify(self, args):
         try:
@@ -661,7 +668,7 @@ class _ExecuteHandler(adsk.core.CommandEventHandler):
                 'bold': val('bold'),
                 'letter_size': val('letter_size'),
                 'serif_bolden': val('serif_bolden'),
-                'script': val('script').strip(),
+                'script': _codes(val('script').strip()),
                 'script_font': val('script_font').strip(),
                 'script_lower': val('script_lower'),
                 'tails': val('tails'),

@@ -1,0 +1,121 @@
+CLOUD NAME KEYRING - STEP BY STEP (Windows)
+===========================================
+
+WHAT'S IN THIS FOLDER
+  cloud_name_keyring.scad             The keyring. Upload THIS one to MakerWorld.
+  cloud_name_keyring_mint_lemon.scad  Same keyring, set up for your Mint Lemon fonts.
+                                      For your own computer only.
+  HOW-TO.txt                          This guide.
+  README.md                           Details of every setting.
+  images\cover.png                    Cover picture for MakerWorld.
+  out\olivia-cloud.stl                Example cloud ("Olivia").
+  out\olivia-letters.stl              Example letters ("Olivia").
+  tools\make_width_table.py           Optional: measures fonts (advanced).
+
+
+PART 1 - SET UP (once)
+----------------------
+1. Unzip this download:
+   Right-click the zip > Extract All > Extract.
+   Move the extracted "cloud-keyring" folder to your Desktop.
+
+2. Install OpenSCAD (free) if you don't have it:
+   openscad.org > Downloads > Windows installer. Run it, click Next to the end.
+
+3. Put your font files in the keyring folder:
+   Copy the TrueType versions (Type says "TrueType font file") of
+   Mint Lemon Signature and Mint Lemon Serif into the cloud-keyring folder,
+   next to the .scad files.
+
+4. Check the font file names:
+   Right-click each font > Properties. The name at the top of the General
+   tab is the full file name (e.g. MintLemonSignature.ttf).
+   Open cloud_name_keyring_mint_lemon.scad in OpenSCAD. Near the top are:
+       use <MintLemonSignature.ttf>
+       use <MintLemonSerif.ttf>
+   If your file names are different, change the text inside < > to match
+   exactly, then press Ctrl+S to save.
+
+
+PART 2 - MAKE A KEYRING
+-----------------------
+1. Open the file:
+   Mint Lemon fonts  -> cloud_name_keyring_mint_lemon.scad
+   built-in fonts    -> cloud_name_keyring.scad
+
+2. Show the settings panel: Window > Customizer (panel on the right).
+   (If it's greyed out: View menu > untick "Hide customizer".)
+
+3. Fill in the settings (Name section):
+   name         - type the name
+   font         - pick from the list
+   letter_size  - letter height in mm (the whole cloud scales with it)
+
+4. Press F5 to preview. Drag with the mouse to turn it round.
+
+5. Make the cloud look how you want (Cloud section):
+   natural       - 0 = neat and even, 1 = wild and lopsided
+   cloud_style   - change the number for a different cloud shape
+   flip_cloud    - mirror the cloud left/right
+   bump_size     - bigger or smaller puffs
+   length_adjust - shorter (minus) or longer (plus) cloud
+   Press F5 after each change.
+
+6. Keyring hole: hole_side = left, right or none.
+
+
+PART 3 - EXPORT THE PRINT FILES
+-------------------------------
+1. Set part = cloud.   Press F6 (wait for it to finish).
+   File > Export > Export as STL > save as e.g. olivia-cloud.stl
+2. Set part = letters. Press F6.
+   File > Export > Export as STL > save as e.g. olivia-letters.stl
+(part = both puts both on one plate if you prefer one file.)
+
+
+PART 4 - PRINT AND ASSEMBLE
+---------------------------
+1. Open both STLs in Bambu Studio. Flat side down, no supports.
+   0.2 mm layers, 2-3 walls, 15% infill.
+2. Print the cloud in one colour and the letters in another.
+3. Test-fit the letters in the pocket before gluing.
+   Too tight? Raise fit_clearance to 0.2-0.25 and reprint the letters.
+   Too loose? Lower it to 0.1.
+4. Put small dots of superglue in the pocket and press the letters in.
+
+
+TIPS FOR MINT LEMON SIGNATURE (script font)
+-------------------------------------------
+Already set in the Mint Lemon file:
+  letter_bolden  0.5   (thicker strokes so they print and glue well)
+  one_piece_name on    (whole name is one piece, no loose bits)
+  letter_size    15
+I haven't measured this font, so tune the cloud with length_adjust.
+
+
+ADDING MORE OF YOUR FONTS (e.g. Kinder Bubble)
+----------------------------------------------
+1. Copy the TrueType font file into the cloud-keyring folder.
+2. Add a line at the top of cloud_name_keyring_mint_lemon.scad, e.g.
+       use <KinderBubble-Regular.ttf>
+   (exact file name from Properties). Save with Ctrl+S.
+3. Press F5 once, then Help > Font List and search for the font.
+4. Type the name shown in the first column into custom_font.
+
+
+UPLOADING TO MAKERWORLD
+-----------------------
+1. MakerWorld > Upload > Parametric Model Maker.
+2. Upload cloud_name_keyring.scad (NOT the Mint Lemon copy).
+3. Use images\cover.png as the cover picture.
+MakerWorld can only use its own built-in fonts. Never upload your font files.
+
+
+TROUBLESHOOTING
+---------------
+Name shows in a plain font      -> file name in use < > doesn't match the font
+                                   file, or the font isn't in the same folder.
+Font not in Help > Font List    -> press F5 first, then look again.
+Name too close to edge / cloud
+too long                        -> length_adjust, cloud_padding.
+F6 is slow                      -> normal for long names; wait a minute.

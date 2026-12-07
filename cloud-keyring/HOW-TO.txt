@@ -87,10 +87,13 @@ PART 4 - PRINT AND ASSEMBLE
 TIPS FOR MINT LEMON SIGNATURE (script font)
 -------------------------------------------
 Already set in the Mint Lemon file:
-  letter_bolden  0.5   (thicker strokes so they print and glue well)
-  one_piece_name on    (whole name is one piece, no loose bits)
-  letter_size    15
-I haven't measured this font, so tune the cloud with length_adjust.
+  letter_bolden       0.4   (thicker strokes so they print and glue well)
+  one_piece_name      off   (script letters are already joined; the outline
+                             option turns thin script into a blob)
+  unknown_font_width  0.43  (script fonts are narrow, so the cloud is shorter)
+  letter_size         15
+Cloud too long or too short? Change unknown_font_width (smaller = shorter)
+or length_adjust. For chunky fonts like Kinder Bubble, use about 0.6.
 
 
 ADDING MORE OF YOUR FONTS (e.g. Kinder Bubble)

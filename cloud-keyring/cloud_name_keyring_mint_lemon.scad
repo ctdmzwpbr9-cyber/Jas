@@ -31,12 +31,14 @@ name = "Olivia";
 font = "Mint Lemon Signature"; // [Mint Lemon Signature, Mint Lemon Serif, Lilita One, Titan One, Fredoka:style=SemiBold, Baloo 2:style=Bold, Chewy, Bubblegum Sans, Luckiest Guy, Sniglet:style=ExtraBold, DynaPuff:style=SemiBold, Pacifico, Poppins:style=Bold, Comfortaa:style=Bold]
 // Or type the exact name of a font installed on your computer (desktop OpenSCAD: Help > Font List). Leave blank to use the list above.
 custom_font = "";
+// Average letter width for fonts NOT in the list above (script fonts about 0.4, chunky fonts about 0.6)
+unknown_font_width = 0.43; // [0.3:0.01:0.8]
 // Letter size in mm (roughly the height of a capital letter). The whole cloud scales with it.
 letter_size = 15; // [6:0.5:30]
 // Space between letters (1 = font default)
 letter_spacing = 1.0; // [0.8:0.02:1.5]
 // Make thin letters chunkier (mm added around each letter)
-letter_bolden = 0.5; // [0:0.1:1.5]
+letter_bolden = 0.4; // [0:0.1:1.5]
 
 /* [Cloud] */
 // Thickness of the cloud body in mm
@@ -66,7 +68,7 @@ letter_thickness = 2.2; // [0.8:0.1:6]
 // Gap around each letter so it drops in easily (mm per side)
 fit_clearance = 0.15; // [0:0.05:0.5]
 // Join the letters on a thin outlined backing so the name is ONE piece to glue (no loose i-dots)
-one_piece_name = true;
+one_piece_name = false;
 // Width of the outline around the letters in one-piece mode (mm)
 outline_width = 1.2; // [0.6:0.1:3]
 
@@ -124,7 +126,7 @@ function font_row(f) =
 
 function char_w(row, c) =
     let (i = search(c, FONT_CHARS)[0])
-    (is_undef(row) || is_undef(i) || i == []) ? 0.58 : row[i];
+    (is_undef(row) || is_undef(i) || i == []) ? unknown_font_width : row[i];
 
 function sum(v, i = 0) = i >= len(v) ? 0 : v[i] + sum(v, i + 1);
 

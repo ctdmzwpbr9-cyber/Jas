@@ -21,8 +21,9 @@ A cloud-shaped keyring with a name inlay, made in OpenSCAD for MakerWorld's
 
 | Group | Setting | What it does |
 | --- | --- | --- |
-| Name | `name`, `font`, `letter_size` | Text, one of 12 Google Fonts, size in mm. The whole cloud scales with `letter_size`. |
-| | `letter_spacing`, `letter_bolden` | Spacing, and extra chunkiness for thin fonts such as Pacifico. |
+| Name | `name`, `font`, `letter_size` | Text, one of 18 Google Fonts, size in mm. The whole cloud scales with `letter_size`. Sacramento, Licorice and Send Flowers look like Mint Lemon Signature. Delicious Handrawn, Amatic SC and Sue Ellen Francisco look like Mint Lemon Serif. |
+| | `letter_spacing`, `letter_bolden` | Spacing, and extra chunkiness. Thin fonts already get a little extra automatically. |
+| | `custom_font`, `unknown_font_width` | Type any font name; set the average letter width for fonts not in the list (scripts about 0.4, chunky about 0.6). |
 | Cloud | `cloud_thickness` | Body thickness (default 4 mm). |
 | | `bump_size`, `bump_density` | How big the puffs are and how many there are. |
 | | `cloud_padding` | Space between the name and the edge. |
@@ -72,9 +73,11 @@ the edge. To add a font, put its `.ttf` in a folder, add it to
 
 ## Using your own fonts (desktop OpenSCAD)
 
-`cloud_name_keyring_mint_lemon.scad` is a copy set up for the Mint Lemon fonts.
-Put the font `.ttf` files in the same folder as the `.scad` file. The `use <...>`
-lines at the top load them without installing anything. For any other font, add
+`cloud_name_keyring_mint_lemon.scad` is a desktop copy. It loads the six free
+look-alike fonts from the `fonts` folder (included, SIL Open Font License, see
+the `OFL-*.txt` files) and your Mint Lemon fonts, which go in the same folder
+as the `.scad` file. The `use <...>` lines at the top load them without
+installing anything. For any other font, add
 a `use <YourFont.ttf>` line and type the font's name in `custom_font`. Keep that
 copy on your computer: MakerWorld can't use fonts you supply, and font files
 must not be shared or uploaded.

@@ -27,6 +27,13 @@ FONTS = [
     ("Pacifico", "Pacifico.ttf"),
     ("Poppins:style=Bold", "Poppins_wght_700.ttf"),
     ("Comfortaa:style=Bold", "Comfortaa_wght_700.ttf"),
+    # look-alikes for the Mint Lemon font duo
+    ("Sacramento", "Sacramento.ttf"),
+    ("Licorice", "Licorice.ttf"),
+    ("Send Flowers", "Send_Flowers.ttf"),
+    ("Delicious Handrawn", "Delicious_Handrawn.ttf"),
+    ("Amatic SC:style=Bold", "Amatic_SC_wght_700.ttf"),
+    ("Sue Ellen Francisco", "Sue_Ellen_Francisco.ttf"),
 ]
 
 CHARS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"

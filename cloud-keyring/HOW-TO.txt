@@ -3,8 +3,11 @@ CLOUD NAME KEYRING - STEP BY STEP (Windows)
 
 WHAT'S IN THIS FOLDER
   cloud_name_keyring.scad             The keyring. Upload THIS one to MakerWorld.
-  cloud_name_keyring_mint_lemon.scad  Same keyring, set up for your Mint Lemon fonts.
+  cloud_name_keyring_mint_lemon.scad  Desktop copy: also loads your Mint Lemon fonts
+                                      and the free fonts in the fonts folder.
                                       For your own computer only.
+  fonts\                              The 6 free Mint Lemon look-alike fonts
+                                      (keep this folder next to the .scad files).
   HOW-TO.txt                          This guide.
   README.md                           Details of every setting.
   images\cover.png                    Cover picture for MakerWorld.
@@ -40,8 +43,9 @@ PART 1 - SET UP (once)
 PART 2 - MAKE A KEYRING
 -----------------------
 1. Open the file:
-   Mint Lemon fonts  -> cloud_name_keyring_mint_lemon.scad
-   built-in fonts    -> cloud_name_keyring.scad
+   on your computer  -> cloud_name_keyring_mint_lemon.scad works for ALL fonts
+                        (it loads the fonts folder itself)
+   for MakerWorld    -> cloud_name_keyring.scad
 
 2. Show the settings panel: Window > Customizer (panel on the right).
    (If it's greyed out: View menu > untick "Hide customizer".)
@@ -104,6 +108,13 @@ ADDING MORE OF YOUR FONTS (e.g. Kinder Bubble)
    (exact file name from Properties). Save with Ctrl+S.
 3. Press F5 once, then Help > Font List and search for the font.
 4. Type the name shown in the first column into custom_font.
+
+
+MINT LEMON LOOK-ALIKES (free, work on MakerWorld)
+-------------------------------------------------
+  Like Mint Lemon Signature: Sacramento, Licorice, Send Flowers
+  Like Mint Lemon Serif:     Delicious Handrawn, Amatic SC, Sue Ellen Francisco
+  Pick them from the font list. Thin ones get extra thickness automatically.
 
 
 UPLOADING TO MAKERWORLD

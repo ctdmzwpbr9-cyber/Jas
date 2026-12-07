@@ -15,17 +15,17 @@
 /* [Name] */
 // The name on the keyring
 name = "Olivia";
-// Font (all are free Google Fonts)
-font = "Lilita One"; // [Lilita One, Titan One, Fredoka:style=SemiBold, Baloo 2:style=Bold, Chewy, Bubblegum Sans, Luckiest Guy, Sniglet:style=ExtraBold, DynaPuff:style=SemiBold, Pacifico, Poppins:style=Bold, Comfortaa:style=Bold]
+// Font (all are free Google Fonts). Sacramento, Licorice and Send Flowers look like Mint Lemon Signature; Delicious Handrawn, Amatic SC and Sue Ellen Francisco look like Mint Lemon Serif.
+font = "Sacramento"; // [Sacramento, Licorice, Send Flowers, Delicious Handrawn, Amatic SC:style=Bold, Sue Ellen Francisco, Lilita One, Titan One, Fredoka:style=SemiBold, Baloo 2:style=Bold, Chewy, Bubblegum Sans, Luckiest Guy, Sniglet:style=ExtraBold, DynaPuff:style=SemiBold, Pacifico, Poppins:style=Bold, Comfortaa:style=Bold]
 // Or type the exact name of a font installed on your computer (desktop OpenSCAD: Help > Font List). Leave blank to use the list above.
 custom_font = "";
 // Average letter width for fonts NOT in the list above (script fonts about 0.4, chunky fonts about 0.6)
 unknown_font_width = 0.58; // [0.3:0.01:0.8]
 // Letter size in mm (roughly the height of a capital letter). The whole cloud scales with it.
-letter_size = 12; // [6:0.5:30]
+letter_size = 14; // [6:0.5:30]
 // Space between letters (1 = font default)
 letter_spacing = 1.0; // [0.8:0.02:1.5]
-// Make thin letters chunkier (mm added around each letter)
+// Make letters chunkier (mm added around each letter). Thin fonts already get a little extra automatically.
 letter_bolden = 0; // [0:0.1:1.5]
 
 /* [Cloud] */
@@ -101,6 +101,12 @@ FONT_WIDTHS = [
   ["Pacifico", [0.786,0.827,0.686,0.836,0.686,0.712,0.811,0.873,0.495,0.743,0.937,0.673,1.232,0.884,0.816,0.805,0.816,0.88,0.693,0.697,0.89,0.763,1.217,0.712,0.851,0.721,0.47,0.473,0.368,0.515,0.393,0.371,0.479,0.502,0.246,0.254,0.525,0.326,0.744,0.496,0.451,0.481,0.5,0.455,0.427,0.393,0.462,0.449,0.7,0.529,0.479,0.445,0.543,0.376,0.56,0.52,0.577,0.518,0.541,0.497,0.512,0.541,0.265,0.851,0.29,0.403,0.257,0.34,0.476,0.786,0.816,0.89,0.47,0.451,0.462,0.686,0.393,0.686,0.393,0.786,0.47,0.686,0.368,0.884,0.496]],
   ["Poppins:style=Bold", [0.737,0.659,0.762,0.727,0.541,0.547,0.762,0.731,0.295,0.578,0.697,0.477,0.918,0.752,0.786,0.624,0.788,0.652,0.615,0.591,0.705,0.73,1.052,0.715,0.671,0.596,0.679,0.679,0.605,0.679,0.616,0.36,0.679,0.674,0.295,0.294,0.618,0.295,1.059,0.674,0.637,0.679,0.679,0.428,0.558,0.406,0.674,0.626,0.866,0.588,0.632,0.496,0.652,0.376,0.571,0.605,0.677,0.65,0.637,0.535,0.648,0.615,0.212,0.798,0.221,0.58,0.282,0.392,0.538,0.737,0.786,0.705,0.679,0.637,0.674,0.541,0.616,0.541,0.616,0.737,0.679,0.762,0.605,0.752,0.674]],
   ["Comfortaa:style=Bold", [0.703,0.723,0.777,0.783,0.7,0.625,0.777,0.871,0.304,0.626,0.667,0.642,0.982,0.83,0.921,0.623,0.921,0.632,0.688,0.661,0.845,0.737,0.938,0.716,0.67,0.742,0.675,0.703,0.601,0.703,0.621,0.367,0.675,0.683,0.302,0.287,0.569,0.3,0.938,0.682,0.675,0.703,0.703,0.486,0.543,0.401,0.682,0.548,0.728,0.557,0.539,0.54,0.578,0.393,0.588,0.599,0.653,0.629,0.581,0.547,0.581,0.581,0.293,0.731,0.156,0.391,0.238,0.288,0.547,0.703,0.921,0.845,0.675,0.675,0.682,0.7,0.621,0.7,0.621,0.703,0.675,0.777,0.601,0.83,0.682]],
+  ["Sacramento", [1.057,1.152,0.849,1.022,0.829,1.082,0.867,1.184,0.635,0.565,1.154,0.901,1.329,1.128,0.773,0.934,0.854,1.012,0.821,0.877,0.993,1.035,1.392,0.982,1.014,0.911,0.344,0.378,0.286,0.365,0.255,0.222,0.304,0.375,0.21,0.166,0.349,0.245,0.639,0.445,0.316,0.353,0.304,0.303,0.254,0.233,0.35,0.331,0.463,0.368,0.307,0.359,0.769,0.33,0.792,0.599,0.801,0.647,0.722,0.646,0.657,0.722,0.22,0.543,0.122,0.366,0.18,0.261,0.775,1.057,0.773,0.993,0.344,0.316,0.35,0.829,0.255,0.829,0.255,1.057,0.344,0.849,0.286,1.128,0.445]],
+  ["Licorice", [0.932,0.624,0.638,0.626,0.666,0.512,0.607,0.917,0.499,0.489,0.935,0.567,1.135,0.902,0.624,0.542,0.599,0.53,0.595,0.454,0.75,0.576,1.005,0.524,0.668,0.59,0.337,0.299,0.249,0.343,0.225,0.237,0.31,0.337,0.187,0.186,0.299,0.212,0.494,0.286,0.297,0.26,0.26,0.25,0.246,0.237,0.296,0.214,0.315,0.206,0.283,0.285,0.559,0.269,0.516,0.575,0.664,0.578,0.579,0.431,0.582,0.539,0.241,0.57,0.185,0.397,0.166,0.279,0.609,0.932,0.624,0.75,0.337,0.297,0.296,0.666,0.225,0.666,0.225,0.932,0.337,0.638,0.249,0.902,0.286]],
+  ["Send Flowers", [0.94,0.682,0.651,0.943,0.553,0.674,0.731,0.936,0.477,0.601,0.848,0.832,0.993,0.694,0.829,0.672,0.829,0.672,0.538,0.435,0.849,0.782,1.174,0.593,0.654,0.585,0.477,0.301,0.336,0.52,0.333,0.291,0.418,0.459,0.217,0.19,0.367,0.256,0.613,0.432,0.36,0.374,0.383,0.379,0.365,0.218,0.478,0.34,0.582,0.443,0.443,0.368,0.703,0.261,0.576,0.553,0.499,0.573,0.567,0.393,0.574,0.561,0.25,0.733,0.222,0.354,0.212,0.269,0.468,0.94,0.829,0.849,0.477,0.36,0.478,0.553,0.333,0.553,0.333,0.94,0.477,0.651,0.336,0.694,0.432]],
+  ["Delicious Handrawn", [0.422,0.489,0.39,0.494,0.398,0.422,0.524,0.417,0.18,0.387,0.416,0.512,0.575,0.471,0.479,0.447,0.54,0.51,0.468,0.488,0.6,0.486,0.779,0.549,0.411,0.566,0.396,0.383,0.323,0.416,0.339,0.293,0.371,0.359,0.177,0.228,0.392,0.171,0.587,0.423,0.374,0.383,0.398,0.351,0.375,0.329,0.417,0.333,0.575,0.36,0.38,0.377,0.41,0.153,0.398,0.413,0.36,0.348,0.36,0.368,0.323,0.39,0.225,0.513,0.15,0.311,0.15,0.197,0.458,0.422,0.479,0.6,0.396,0.374,0.417,0.398,0.339,0.398,0.339,0.422,0.396,0.39,0.323,0.471,0.423]],
+  ["Amatic SC:style=Bold", [0.35,0.314,0.337,0.379,0.278,0.265,0.371,0.33,0.257,0.268,0.356,0.25,0.453,0.412,0.355,0.288,0.398,0.289,0.307,0.262,0.401,0.35,0.494,0.304,0.265,0.261,0.299,0.285,0.279,0.346,0.284,0.247,0.346,0.331,0.226,0.254,0.35,0.268,0.561,0.479,0.36,0.281,0.358,0.295,0.247,0.256,0.361,0.352,0.429,0.243,0.283,0.292,0.321,0.269,0.343,0.334,0.303,0.33,0.283,0.3,0.314,0.281,0.183,0.483,0.263,0.377,0.289,0.207,0.266,0.35,0.355,0.401,0.299,0.36,0.361,0.278,0.284,0.278,0.284,0.35,0.299,0.337,0.279,0.412,0.479]],
+  ["Sue Ellen Francisco", [0.479,0.373,0.43,0.479,0.398,0.332,0.422,0.4,0.373,0.332,0.45,0.356,0.531,0.425,0.414,0.332,0.479,0.408,0.387,0.375,0.455,0.383,0.529,0.436,0.37,0.406,0.314,0.318,0.312,0.316,0.314,0.264,0.293,0.294,0.156,0.178,0.335,0.167,0.427,0.312,0.254,0.382,0.345,0.244,0.254,0.25,0.31,0.263,0.376,0.279,0.259,0.37,0.395,0.162,0.346,0.32,0.302,0.326,0.346,0.276,0.335,0.335,0.25,0.307,0.172,0.3,0.25,0.159,0.304,0.479,0.414,0.455,0.314,0.254,0.31,0.398,0.314,0.398,0.31,0.479,0.314,0.43,0.312,0.425,0.312]],
 ];
 
 EM = 1.37;   // OpenSCAD: text size s -> em square of about 1.37*s mm
@@ -122,10 +128,17 @@ function name_width() =
     let (row = font_row(use_font),
          adv = sum([for (c = name) char_w(row, c)]))
     max(letter_size, adv * EM * letter_size * letter_spacing
-                     - 0.08 * letter_size + 2 * letter_bolden + 2 * outline()
+                     - 0.08 * letter_size + 2 * bolden + 2 * outline()
                      + length_adjust);
 
 function outline() = one_piece_name ? outline_width : 0;
+
+// thin fonts get a little automatic extra thickness so they print and glue well
+THIN_FONTS = [["Sacramento", 0.35], ["Licorice", 0.35], ["Send Flowers", 0.3],
+              ["Amatic SC:style=Bold", 0.3], ["Sue Ellen Francisco", 0.3]];
+function auto_bolden(f) = let (i = search([f], THIN_FONTS, 1, 0)[0])
+                          (is_undef(i) || i == []) ? 0 : THIN_FONTS[i][1];
+bolden = letter_bolden + auto_bolden(use_font);
 
 // ---------------------------------------------------------------------
 //  Cloud layout (everything scales with letter_size, so the cloud is
@@ -137,14 +150,18 @@ tw    = name_width();                   // estimated name width
 half  = tw / 2;
 // letters that hang below the line (g, j, p, q, y) make the name taller
 has_desc = len([for (c = name) if (search(c, "gjpqyQ") != []) c]) > 0;
-// some fonts are taller than others for the same size
-TALL_FONTS = [["Pacifico", 1.25], ["Titan One", 1.08], ["Chewy", 1.06],
-              ["Sniglet:style=ExtraBold", 1.06], ["DynaPuff:style=SemiBold", 1.06],
-              ["Comfortaa:style=Bold", 1.06], ["Poppins:style=Bold", 1.04]];
+// some fonts are taller than others for the same size:
+// [font, factor for names without descenders, factor with g/j/p/q/y]
+TALL_FONTS = [["Pacifico", 1.25, 1.25], ["Titan One", 1.08, 1.08], ["Chewy", 1.06, 1.06],
+              ["Sniglet:style=ExtraBold", 1.06, 1.06], ["DynaPuff:style=SemiBold", 1.06, 1.06],
+              ["Comfortaa:style=Bold", 1.06, 1.06], ["Poppins:style=Bold", 1.04, 1.04],
+              ["Sacramento", 1.05, 1.38], ["Licorice", 1.1, 1.17],
+              ["Send Flowers", 1.06, 1.14], ["Delicious Handrawn", 1.1, 1.15],
+              ["Amatic SC:style=Bold", 1.12, 1.12], ["Sue Ellen Francisco", 1.34, 1.62]];
 // fonts we haven't measured get a little extra headroom to be safe
 function tall(f) = let (i = search([f], TALL_FONTS, 1, 0)[0])
                    (is_undef(i) || i == []) ? (is_undef(font_row(f)) ? 1.15 : 1)
-                                            : TALL_FONTS[i][1];
+                                            : TALL_FONTS[i][has_desc ? 2 : 1];
 th    = s * (has_desc ? 0.64 : 0.52) * tall(use_font)   // half height of the letters
         + outline();
 clear = s * 0.30 * cloud_padding;       // space between name and edge
@@ -272,7 +289,7 @@ module cloud2d() {
 //  Name
 // ---------------------------------------------------------------------
 module name2d() {
-    offset(delta = letter_bolden)
+    offset(delta = bolden)
         text(name, size = s, font = use_font, spacing = letter_spacing,
              halign = "center", valign = "center", $fn = 48);
 }

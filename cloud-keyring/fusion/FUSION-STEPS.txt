@@ -31,21 +31,19 @@ What it does
                       or "One font only"
      Big word / name  the name to print
      Big word font .. e.g. Mint Lemon Serif      (exact spelling)
-     CAPITALS ....... big word in capitals (duo)
-   Script on top (duo) group:
+     CAPITALS ....... off - Mint Lemon's own tall letters give the look
+   Script on top (duo) group - defaults copy the Mint Lemon sample:
      Script word .... blank = same as the name (or e.g. a surname)
      Script font .... e.g. Mint Lemon Signature
-     Script size .... 0.8 = 80% of the big word
-     Script up/down . -0.3 = slightly below the middle of the big word
-     Script tilt .... 6 degrees, rising to the right (0 = straight)
+     Lower case ..... on (olivia, like "mint" / "lemon" in the sample)
+     Script size .... 0.65 = 65% of the big word
+     Script up/down . -0.1 = across the lower middle of the big word
+     Script tilt .... 0 = straight
      Stands higher .. 1 mm taller than the big word so it sits on top
-     Letter size .... 14 mm is a good start
-     Cloud style .... 1-50, a different random cloud shape for each number
-     Natural ........ 0 = tidy, 1 = very lumpy
-     Flip ........... mirrors the lumpy side
-     Letter bolden .. thickens thin script letters (0.3 mm is good)
-     Hole side ...... Left / Right
-     Layout ......... "Print layout" for printing, "Assembled" to preview
+     Swash tails .... the long pen strokes out of both ends
+     Tail length .... 0.25 = reaches a quarter of the word past each side
+     Tail height .... where the tails meet the letters (0 bottom - 1 top)
+     Tail waviness .. 0 = straight line, 1 = gentle wave, 2 = big swoop
    Click "Make keyring". Wait a few seconds.
    Don't like it? Ctrl+Z won't re-run it - just run the script again
    (it remembers nothing, so re-type changes) or change Cloud style.

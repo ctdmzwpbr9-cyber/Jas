@@ -30,15 +30,20 @@ DEFAULTS = {
     'style_mode': 'Duo: big word + script on top',
     'name': 'Olivia',         # the big word
     'font': 'Mint Lemon Serif',
-    'caps': True,             # big word in CAPITALS
+    'caps': False,            # force the big word into CAPITALS
     'bold': False,
     'letter_size': 14.0,      # big word height in mm; the whole cloud scales with it
     'serif_bolden': 0.15,     # thicken the big word's thin lines
     'script': '',             # script word (blank = same as the big word)
     'script_font': 'Mint Lemon Signature',
-    'script_scale': 0.8,      # script size compared with the big word
-    'script_y': -0.3,         # move script up (+) / down (-), x letter size
-    'script_angle': 6.0,      # tilt of the script in degrees
+    'script_lower': True,     # script in lower case, like the Mint Lemon sample
+    'script_scale': 0.65,     # script size compared with the big word
+    'script_y': -0.1,         # move script up (+) / down (-), x letter size
+    'script_angle': 0.0,      # tilt of the script in degrees
+    'tails': True,            # long swash tails out of both ends of the script
+    'tail_length': 0.25,      # how far the tails reach past the big word (x its width)
+    'tail_height': 0.3,       # where the tails join the script (0 bottom - 1 top)
+    'tail_wave': 1.0,         # how wavy the tails are
     'script_raise': 1.0,      # how much higher the script stands than the big word
     'thickness': 4.0,         # cloud thickness
     'natural': 0.75,          # 0 = neat and even, 1 = wild and lopsided
@@ -178,6 +183,28 @@ def cloud_layout(p, tw, th):
     bottom = min(y - r for x, y, r in circles)
     return {'circles': circles, 'hull': hull, 'hole': hole, 'bottom': bottom,
             'n_top': n_top}
+
+
+def swash_tail(x_join, x_tip, y_join, s, wave=1.0):
+    """Outline of one swash tail, as (upper, lower) point lists from tip to join.
+    Shaped like the Mint Lemon sample: a long, gently waving pen stroke that
+    thins out to a rounded tip."""
+    n = 24
+    L = x_tip - x_join
+    amp = s * 0.08 * wave
+    w_tip, w_mid, w_join = s * 0.025, s * 0.075, s * 0.05
+    up, lo = [], []
+    for k in range(n + 1):
+        u = k / n                            # 0 = tip, 1 = join
+        x = x_tip - L * u
+        # sags in the middle, lifts at the tip and sweeps up into the letters
+        y = y_join - amp * math.sin(math.pi * u ** 0.85) + amp * 0.3 * (1 - u) ** 3
+        w = w_tip + (w_mid - w_tip) * math.sin(math.pi * min(u, 0.999) * 0.9) ** 0.8
+        if u > 0.6:                          # settle to the letter's pen width
+            w = w + (w_join - w) * ((u - 0.6) / 0.4)
+        up.append((x, y + w / 2))
+        lo.append((x, y - w / 2))
+    return up, lo
 
 
 def convex_hull(points):
@@ -324,6 +351,30 @@ def _cut_with_gap(root, targets, tools, gap):
     return grown
 
 
+def _make_tail(root, plane, x_join, x_tip, y_join, s, wave, height, name):
+    up, lo = swash_tail(x_join, x_tip, y_join, s, wave)
+    sk = root.sketches.add(plane)
+    sk.name = name
+    z = plane.geometry.origin.z if hasattr(plane, 'geometry') else 0
+
+    def sp(pt):
+        return sk.modelToSketchSpace(_p3(pt[0], pt[1], z))
+
+    splines = sk.sketchCurves.sketchFittedSplines
+    a = splines.add(_collection([sp(q) for q in up]))
+    b = splines.add(_collection([sp(q) for q in lo]))
+    # flat end where it meets the letters, round end at the tip
+    sk.sketchCurves.sketchLines.addByTwoPoints(a.endSketchPoint, b.endSketchPoint)
+    tip = (up[0][0] + (s * 0.02 if x_tip > x_join else -s * 0.02), (up[0][1] + lo[0][1]) / 2)
+    sk.sketchCurves.sketchArcs.addByThreePoints(a.startSketchPoint, sp(tip), b.startSketchPoint)
+    prof = sk.profiles.item(0)
+    ext = root.features.extrudeFeatures.addSimple(
+        prof, _vi(height), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+    body = ext.bodies.item(0)
+    body.name = name
+    return body
+
+
 def _make_text(root, plane, words, font, size, y, height, bold, prefix, notes):
     """Write words centred at (0, y) on plane and extrude them into bodies."""
     tsk = root.sketches.add(plane)
@@ -377,7 +428,10 @@ def build(p):
                          p['letter_thickness'], p['bold'], 'Letter', notes)
     script = []
     if duo:
-        script = _make_text(root, text_plane, p['script'] or p['name'], p['script_font'],
+        sword = p['script'] or p['name']
+        if p['script_lower']:
+            sword = sword.lower()
+        script = _make_text(root, text_plane, sword, p['script_font'],
                             s * p['script_scale'], s * p['script_y'],
                             p['letter_thickness'] + p['script_raise'], False, 'Script', notes)
         if abs(p['script_angle']) > 0.01 and script:
@@ -386,6 +440,21 @@ def build(p):
             m.setToRotation(math.radians(p['script_angle']), adsk.core.Vector3D.create(0, 0, 1),
                             _p3((sb[0] + sb[3]) / 2, (sb[1] + sb[4]) / 2, z_base))
             _move_matrix(root, script, m)
+        if p['tails'] and script:
+            sb, lb = _bbox_of(script), _bbox_of(letters)
+            reach = (lb[3] - lb[0]) * p['tail_length']
+            yj = sb[1] + (sb[4] - sb[1]) * p['tail_height']
+            sh = p['letter_thickness'] + p['script_raise']
+            ov = s * 0.04                    # tuck the tail into the first/last letter
+            try:
+                script.append(_make_tail(root, text_plane, sb[0] + ov,
+                                         min(lb[0], sb[0]) - reach, yj, s, p['tail_wave'],
+                                         sh, 'Script tail L'))
+                script.append(_make_tail(root, text_plane, sb[3] - ov,
+                                         max(lb[3], sb[3]) + reach, yj, s, p['tail_wave'],
+                                         sh, 'Script tail R'))
+            except Exception:
+                notes.append('Could not draw the swash tails:\n' + traceback.format_exc(limit=1))
 
     # 2. Thicken thin letters
     big_bolden = p['serif_bolden'] if duo else p['bolden']
@@ -526,11 +595,16 @@ class _CreatedHandler(adsk.core.CommandCreatedEventHandler):
             g = inp.addGroupCommandInput('scriptg', 'Script on top (duo)').children
             g.addStringValueInput('script', 'Script word (blank = same)', d['script'])
             g.addStringValueInput('script_font', 'Script font', d['script_font'])
+            g.addBoolValueInput('script_lower', 'Script in lower case', True, '', d['script_lower'])
             g.addFloatSpinnerCommandInput('script_scale', 'Script size (x big word)', '', 0.3, 2, 0.05, d['script_scale'])
             g.addFloatSpinnerCommandInput('script_y', 'Script up / down', '', -1.5, 1.5, 0.05, d['script_y'])
             g.addFloatSpinnerCommandInput('script_angle', 'Script tilt (degrees)', '', -45, 45, 1, d['script_angle'])
             g.addValueInput('script_raise', 'Script stands higher by', 'mm', mm(d['script_raise']))
             g.addValueInput('bolden', 'Thicken script', 'mm', mm(d['bolden']))
+            g.addBoolValueInput('tails', 'Swash tails', True, '', d['tails'])
+            g.addFloatSpinnerCommandInput('tail_length', 'Tail length (x big word)', '', 0, 1, 0.05, d['tail_length'])
+            g.addFloatSpinnerCommandInput('tail_height', 'Tail height (0 bottom - 1 top)', '', 0, 1, 0.05, d['tail_height'])
+            g.addFloatSpinnerCommandInput('tail_wave', 'Tail waviness', '', 0, 3, 0.1, d['tail_wave'])
 
             g = inp.addGroupCommandInput('cloud', 'Cloud').children
             g.addValueInput('thickness', 'Thickness', 'mm', mm(d['thickness']))
@@ -589,6 +663,11 @@ class _ExecuteHandler(adsk.core.CommandEventHandler):
                 'serif_bolden': val('serif_bolden'),
                 'script': val('script').strip(),
                 'script_font': val('script_font').strip(),
+                'script_lower': val('script_lower'),
+                'tails': val('tails'),
+                'tail_length': val('tail_length'),
+                'tail_height': val('tail_height'),
+                'tail_wave': val('tail_wave'),
                 'script_scale': val('script_scale'),
                 'script_y': val('script_y'),
                 'script_angle': val('script_angle'),

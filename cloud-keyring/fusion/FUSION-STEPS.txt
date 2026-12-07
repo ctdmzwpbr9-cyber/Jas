@@ -34,18 +34,22 @@ What it does
      CAPITALS ....... off - Mint Lemon's own tall letters give the look
    Script on top (duo) group - defaults copy the Mint Lemon sample:
      Script word .... blank = same as the name (or e.g. a surname).
-                      Swash glyphs: type their FontDrop code in curly
-                      brackets, e.g. {E001}olivia{E002}
+                      You can also type glyph codes in curly brackets,
+                      e.g. {E018}in{E027}
      Script font .... e.g. Mint Lemon Signature
      Lower case ..... on (olivia, like "mint" / "lemon" in the sample)
-     Script size .... 0.65 = 65% of the big word
-     Script up/down . -0.1 = across the lower middle of the big word
+     Script size .... 0.7 = 70% of the big word
+     Script up/down . 0.05 = across the middle of the big word
      Script tilt .... 0 = straight
      Stands higher .. 1 mm taller than the big word so it sits on top
-     Swash tails .... the long pen strokes out of both ends
-     Tail length .... 0.25 = reaches a quarter of the word past each side
-     Tail height .... where the tails meet the letters (0 bottom - 1 top)
-     Tail waviness .. 0 = straight line, 1 = gentle wave, 2 = big swoop
+     Swash tails .... "Font swashes (Mint Lemon)" = the font's own swash
+                      letters: first letter gets a tail to the left, last
+                      letter a tail to the right, automatically.
+                      (Mint Lemon Signature keeps them at E000-E033: two per
+                      letter a-z, even code = tail left, odd = tail right.)
+                      "Drawn tails" = tails drawn by the script, for other
+                      fonts or if Fusion shows boxes instead of swashes.
+     Tail length / height / waviness - only used by "Drawn tails"
    Click "Make keyring". Wait a few seconds.
    Don't like it? Ctrl+Z won't re-run it - just run the script again
    (it remembers nothing, so re-type changes) or change Cloud style.

@@ -37,10 +37,10 @@ DEFAULTS = {
     'script': '',             # script word (blank = same as the big word)
     'script_font': 'Mint Lemon Signature',
     'script_lower': True,     # script in lower case, like the Mint Lemon sample
-    'script_scale': 0.65,     # script size compared with the big word
-    'script_y': -0.1,         # move script up (+) / down (-), x letter size
+    'script_scale': 0.7,      # script size compared with the big word
+    'script_y': 0.05,         # move script up (+) / down (-), x letter size
     'script_angle': 0.0,      # tilt of the script in degrees
-    'tails': True,            # long swash tails out of both ends of the script
+    'tail_mode': 'Font swashes (Mint Lemon)',   # see TAIL_MODES
     'tail_length': 0.25,      # how far the tails reach past the big word (x its width)
     'tail_height': 0.3,       # where the tails join the script (0 bottom - 1 top)
     'tail_wave': 1.0,         # how wavy the tails are
@@ -64,6 +64,25 @@ DEFAULTS = {
 }
 LAYOUTS = ['Print layout (letters beside cloud)', 'Assembled (letters in pocket)']
 MODES = ['Duo: big word + script on top', 'One font only']
+TAIL_MODES = ['Font swashes (Mint Lemon)', 'Drawn tails', 'No tails']
+
+
+def mint_lemon_swash(word):
+    """Swap the first and last letters for Mint Lemon Signature's swash letters.
+    The font keeps them at U+E000..E033: two per letter a-z, the even one with
+    a tail out to the left (word start), the odd one with a tail to the right
+    (word end). e.g. 'mint' -> U+E018 'in' U+E027."""
+    idx = [i for i, c in enumerate(word) if 'a' <= c.lower() <= 'z']
+    if not idx:
+        return word
+    chars = list(word)
+    first, last = idx[0], idx[-1]
+    if first == last:                    # one letter: tail on the right only
+        chars[last] = chr(0xE001 + 2 * (ord(chars[last].lower()) - 97))
+        return ''.join(chars)
+    chars[first] = chr(0xE000 + 2 * (ord(chars[first].lower()) - 97))
+    chars[last] = chr(0xE001 + 2 * (ord(chars[last].lower()) - 97))
+    return ''.join(chars)
 
 # ---------------------------------------------------------------------------
 #  Cloud shape maths (no Fusion calls, all lengths in the same unit)
@@ -431,6 +450,8 @@ def build(p):
         sword = p['script'] or p['name']
         if p['script_lower']:
             sword = sword.lower()
+        if p['tail_mode'] == TAIL_MODES[0] and not any(ord(c) >= 0xE000 for c in sword):
+            sword = mint_lemon_swash(sword)
         script = _make_text(root, text_plane, sword, p['script_font'],
                             s * p['script_scale'], s * p['script_y'],
                             p['letter_thickness'] + p['script_raise'], False, 'Script', notes)
@@ -440,7 +461,7 @@ def build(p):
             m.setToRotation(math.radians(p['script_angle']), adsk.core.Vector3D.create(0, 0, 1),
                             _p3((sb[0] + sb[3]) / 2, (sb[1] + sb[4]) / 2, z_base))
             _move_matrix(root, script, m)
-        if p['tails'] and script:
+        if p['tail_mode'] == TAIL_MODES[1] and script:
             sb, lb = _bbox_of(script), _bbox_of(letters)
             reach = (lb[3] - lb[0]) * p['tail_length']
             yj = sb[1] + (sb[4] - sb[1]) * p['tail_height']
@@ -608,7 +629,10 @@ class _CreatedHandler(adsk.core.CommandCreatedEventHandler):
             g.addFloatSpinnerCommandInput('script_angle', 'Script tilt (degrees)', '', -45, 45, 1, d['script_angle'])
             g.addValueInput('script_raise', 'Script stands higher by', 'mm', mm(d['script_raise']))
             g.addValueInput('bolden', 'Thicken script', 'mm', mm(d['bolden']))
-            g.addBoolValueInput('tails', 'Swash tails', True, '', d['tails'])
+            dd = g.addDropDownCommandInput('tail_mode', 'Swash tails',
+                                           adsk.core.DropDownStyles.TextListDropDownStyle)
+            for opt in TAIL_MODES:
+                dd.listItems.add(opt, opt == d['tail_mode'])
             g.addFloatSpinnerCommandInput('tail_length', 'Tail length (x big word)', '', 0, 1, 0.05, d['tail_length'])
             g.addFloatSpinnerCommandInput('tail_height', 'Tail height (0 bottom - 1 top)', '', 0, 1, 0.05, d['tail_height'])
             g.addFloatSpinnerCommandInput('tail_wave', 'Tail waviness', '', 0, 3, 0.1, d['tail_wave'])
@@ -671,7 +695,7 @@ class _ExecuteHandler(adsk.core.CommandEventHandler):
                 'script': _codes(val('script').strip()),
                 'script_font': val('script_font').strip(),
                 'script_lower': val('script_lower'),
-                'tails': val('tails'),
+                'tail_mode': inp.itemById('tail_mode').selectedItem.name,
                 'tail_length': val('tail_length'),
                 'tail_height': val('tail_height'),
                 'tail_wave': val('tail_wave'),

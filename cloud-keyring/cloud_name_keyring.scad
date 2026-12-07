@@ -17,6 +17,8 @@
 name = "Olivia";
 // Font (all are free Google Fonts)
 font = "Lilita One"; // [Lilita One, Titan One, Fredoka:style=SemiBold, Baloo 2:style=Bold, Chewy, Bubblegum Sans, Luckiest Guy, Sniglet:style=ExtraBold, DynaPuff:style=SemiBold, Pacifico, Poppins:style=Bold, Comfortaa:style=Bold]
+// Or type the exact name of a font installed on your computer (desktop OpenSCAD: Help > Font List). Leave blank to use the list above.
+custom_font = "";
 // Letter size in mm (roughly the height of a capital letter). The whole cloud scales with it.
 letter_size = 12; // [6:0.5:30]
 // Space between letters (1 = font default)
@@ -101,6 +103,9 @@ FONT_WIDTHS = [
 
 EM = 1.37;   // OpenSCAD: text size s -> em square of about 1.37*s mm
 
+// the font actually used: the typed-in one wins over the list
+use_font = custom_font != "" ? custom_font : font;
+
 function font_row(f) =
     let (i = search([f], FONT_WIDTHS, 1, 0)[0])
     is_undef(i) || i == [] ? undef : FONT_WIDTHS[i][1];
@@ -112,7 +117,7 @@ function char_w(row, c) =
 function sum(v, i = 0) = i >= len(v) ? 0 : v[i] + sum(v, i + 1);
 
 function name_width() =
-    let (row = font_row(font),
+    let (row = font_row(use_font),
          adv = sum([for (c = name) char_w(row, c)]))
     max(letter_size, adv * EM * letter_size * letter_spacing
                      - 0.08 * letter_size + 2 * letter_bolden + 2 * outline()
@@ -134,9 +139,11 @@ has_desc = len([for (c = name) if (search(c, "gjpqyQ") != []) c]) > 0;
 TALL_FONTS = [["Pacifico", 1.25], ["Titan One", 1.08], ["Chewy", 1.06],
               ["Sniglet:style=ExtraBold", 1.06], ["DynaPuff:style=SemiBold", 1.06],
               ["Comfortaa:style=Bold", 1.06], ["Poppins:style=Bold", 1.04]];
+// fonts we haven't measured get a little extra headroom to be safe
 function tall(f) = let (i = search([f], TALL_FONTS, 1, 0)[0])
-                   (is_undef(i) || i == []) ? 1 : TALL_FONTS[i][1];
-th    = s * (has_desc ? 0.64 : 0.52) * tall(font)   // half height of the letters
+                   (is_undef(i) || i == []) ? (is_undef(font_row(f)) ? 1.15 : 1)
+                                            : TALL_FONTS[i][1];
+th    = s * (has_desc ? 0.64 : 0.52) * tall(use_font)   // half height of the letters
         + outline();
 clear = s * 0.30 * cloud_padding;       // space between name and edge
 inner = th + clear;                     // the outline never comes closer than this
@@ -264,7 +271,7 @@ module cloud2d() {
 // ---------------------------------------------------------------------
 module name2d() {
     offset(delta = letter_bolden)
-        text(name, size = s, font = font, spacing = letter_spacing,
+        text(name, size = s, font = use_font, spacing = letter_spacing,
              halign = "center", valign = "center", $fn = 48);
 }
 

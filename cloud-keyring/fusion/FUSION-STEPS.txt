@@ -1,0 +1,60 @@
+CLOUD NAME KEYRING - AUTODESK FUSION SCRIPT
+===========================================
+
+What it does
+  Opens a dialog: type a name, type a font name (any font installed on
+  your PC, e.g. Mint Lemon Signature), click "Make keyring".
+  It writes the name, measures it, builds a lopsided cloud with extra
+  puffs for longer names, cuts a pocket for the letters, adds the hole,
+  and lays the letters out beside the cloud ready to print.
+
+1. INSTALL YOUR FONT (once)
+   Double-click MintLemonSignature.ttf (or .otf) -> Install.
+   Close and reopen Fusion so it picks the font up.
+   Check: in any sketch, Create > Text - the font should be in the list.
+   Use the font name exactly as Fusion shows it there.
+
+2. ADD THE SCRIPT (once)
+   a) Unzip the download. Keep the folder "CloudNameKeyring" with
+      CloudNameKeyring.py and CloudNameKeyring.manifest inside it.
+   b) Fusion: UTILITIES tab > ADD-INS > Scripts and Add-Ins (or press Shift+S).
+   c) Click the "+" (or the green +) next to "Scripts" > "Script or add-in
+      from device", and select the CloudNameKeyring folder.
+   If "+" isn't there: click Create > Script, Python, name it
+   CloudNameKeyring, then right-click it > Open file location,
+   and replace CloudNameKeyring.py with the one from the download.
+
+3. RUN IT (every time)
+   Scripts and Add-Ins > CloudNameKeyring > Run.
+   A new design opens with the dialog. Main settings:
+     Name ........... the name to print
+     Font ........... e.g. Mint Lemon Signature   (exact spelling)
+     Letter size .... 14 mm is a good start
+     Cloud style .... 1-50, a different random cloud shape for each number
+     Natural ........ 0 = tidy, 1 = very lumpy
+     Flip ........... mirrors the lumpy side
+     Letter bolden .. thickens thin script letters (0.3 mm is good)
+     Hole side ...... Left / Right
+     Layout ......... "Print layout" for printing, "Assembled" to preview
+   Click "Make keyring". Wait a few seconds.
+   Don't like it? Ctrl+Z won't re-run it - just run the script again
+   (it remembers nothing, so re-type changes) or change Cloud style.
+
+4. EXPORT FOR BAMBU STUDIO
+   File > Export > type 3MF (or right-click each body > Save as Mesh).
+   3MF keeps the cloud and letters as separate objects - assign
+   one colour to the cloud and another to the letters.
+
+5. PRINT AND GLUE
+   Cloud flat side down. Letters flat side down. 0.2 mm layers.
+   Push the letters into the pocket with a dot of superglue.
+   Too tight? Re-run with Fit clearance 0.2-0.25.
+   Too loose? 0.1.
+
+TROUBLESHOOTING
+  - "Font not found" message / wrong font: the Font box must match the
+    name in Fusion's Text dropdown exactly. Restart Fusion after installing.
+  - Pocket step failed (message says so): set Bambu Studio's
+    "X-Y contour compensation" for the letters to -0.15 instead.
+  - Letters touching the hole: lower Letter size or change Hole side.
+  - Any red error box: copy the text and send it to me.

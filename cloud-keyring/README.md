@@ -17,6 +17,10 @@ A cloud-shaped keyring with a name inlay, made in OpenSCAD for MakerWorld's
   different colour without needing an AMS.
 - **One file, no extra files.** Everything is in `cloud_name_keyring.scad`.
 
+## Autodesk Fusion version
+
+`fusion/CloudNameKeyring/` is a Fusion Python script that does the same thing with any font installed on your computer (it measures the real text, so no width tables). See `fusion/FUSION-STEPS.txt`.
+
 ## Settings
 
 | Group | Setting | What it does |

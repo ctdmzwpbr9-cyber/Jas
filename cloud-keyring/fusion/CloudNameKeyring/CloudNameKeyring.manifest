@@ -1,0 +1,10 @@
+{
+  "autodeskProduct": "Fusion360",
+  "type": "script",
+  "author": "",
+  "description": {
+    "": "Cloud name keyring generator - type a name, pick a font, get a lopsided cloud with a glue-in name."
+  },
+  "supportedOS": "windows|mac",
+  "editEnabled": true
+}

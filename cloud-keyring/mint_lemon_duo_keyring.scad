@@ -10,9 +10,16 @@
 //  (Window > Customizer if you can't see it), press F6, then
 //  File > Export > STL. Export each part separately (see "part").
 //
-//  Prints as 3 parts: cloud, big letters, script. Glue the big letters
-//  into the cloud's pocket, then lay the script on top: it sits in the
-//  grooves in the big letters and on the cloud between them.
+//  Prints as 2 pieces: the cloud, and the name. The name is ONE
+//  two-colour print: the big letters and the script are separate parts
+//  that fit together exactly, so in Bambu Studio each gets its own
+//  colour and they print fused together. Glue the name into the cloud.
+//
+//  To print the name in 2 colours: export "big letters" and "script"
+//  as two STLs, drag BOTH into Bambu Studio at once and click YES when
+//  it asks to load them as a single object with multiple parts. Then
+//  give each part its colour (Objects list > right-click part > Change
+//  filament).
 // =====================================================================
 
 use <MintLemonSerif.ttf>
@@ -63,13 +70,13 @@ length_adjust = 0; // [-20:0.5:20]
 edge_round = 1.2; // [0:0.1:3]
 
 /* [Inlay] */
-// How deep the big letters sink into the cloud (mm)
+// How deep the name sinks into the cloud (mm)
 pocket_depth = 1.0; // [0.4:0.1:3]
 // Height of the big letters (mm). Above pocket depth = stands proud.
 big_height = 2.2; // [1:0.1:5]
-// Height of the script piece (mm). It sits on the cloud's top.
-script_height = 2.2; // [1:0.1:5]
-// Gap around pieces so they drop in (mm per side)
+// How much higher the script stands than the big letters (mm). 0 = flat top.
+script_raise = 1.0; // [0:0.1:3]
+// Gap around the name so it drops into the cloud (mm per side)
 fit_gap = 0.15; // [0:0.05:0.5]
 
 /* [Keyring hole] */
@@ -330,23 +337,21 @@ module rounded_slab(h, r, steps = 6) {
     }
 }
 
+module name2d() union() { big2d(); script2d(); }
+
 module cloud3d()
     difference() {
         rounded_slab(cloud_thickness, edge_round) cloud2d();
         translate([0, 0, cloud_thickness - pocket_depth])
-            linear_extrude(pocket_depth + 1) offset(delta = fit_gap) big2d();
+            linear_extrude(pocket_depth + 1) offset(delta = fit_gap) name2d();
     }
 
-// big letters stay whole, with a script-shaped groove in the top; the
-// groove floor is level with the cloud's top so the script lies flat
+// colour 1: the big letters, with the script's shape taken out
 module big3d()
-    difference() {
-        linear_extrude(big_height) big2d();
-        translate([0, 0, pocket_depth])
-            linear_extrude(big_height) offset(delta = fit_gap) script2d();
-    }
+    linear_extrude(big_height) difference() { big2d(); script2d(); }
 
-module script3d() linear_extrude(script_height) script2d();
+// colour 2: the script, filling that space exactly (and standing higher)
+module script3d() linear_extrude(big_height + script_raise) script2d();
 
 // ---------------------------------------------------------------------
 //  Output
@@ -354,18 +359,23 @@ module script3d() linear_extrude(script_height) script2d();
 cloud_bottom = min(concat([for (i = [0 : n_bot - 1]) bot_y[i] - bot_r[i]],
                           [for (k = [0, 1]) end_y[k] - end_r[k]]));
 row1 = cloud_bottom - th - s * 0.5;
-row2 = row1 - th - s * 0.5 - script_h / 2;
 
+// "big letters" and "script" export in the same place, so they line up
+// when loaded together in Bambu Studio
 if (part == "all") {
     color("skyblue") cloud3d();
-    color("white")   translate([0, row1, 0]) big3d();
-    color("hotpink") translate([0, row2, 0]) script3d();
+    translate([0, row1, 0]) {
+        color("white")   big3d();
+        color("hotpink") script3d();
+    }
 }
 if (part == "cloud")       cloud3d();
 if (part == "big letters") big3d();
 if (part == "script")      script3d();
 if (part == "assembled") {
     color("skyblue") cloud3d();
-    color("white")   translate([0, 0, cloud_thickness - pocket_depth]) big3d();
-    color("hotpink") translate([0, 0, cloud_thickness]) script3d();
+    translate([0, 0, cloud_thickness - pocket_depth]) {
+        color("white")   big3d();
+        color("hotpink") script3d();
+    }
 }

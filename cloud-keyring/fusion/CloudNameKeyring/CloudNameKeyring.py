@@ -5,6 +5,10 @@ Makes a cloud-shaped keyring with a name inlay:
     height follows the letter size, so every name stays in proportion
   * natural, lopsided puffs (one big off-centre puff, uneven sizes)
   * the name is separate bodies that drop into a shallow pocket and are glued in
+  * DUO style: a big word in one font (e.g. Mint Lemon Serif) with a smaller
+    script word (e.g. Mint Lemon Signature) laid across it, standing on top.
+    The script drops through a matching cut-out in the big letters, so all
+    the pieces sit in the same pocket and are glued in
   * works with ANY font installed on your computer (e.g. Mint Lemon), because
     the script measures the real text instead of guessing its width
 
@@ -23,10 +27,19 @@ _handlers = []
 
 # Default settings (mm unless noted). Change them here if you like.
 DEFAULTS = {
-    'name': 'Olivia',
-    'font': 'Mint Lemon Signature',
+    'style_mode': 'Duo: big word + script on top',
+    'name': 'Olivia',         # the big word
+    'font': 'Mint Lemon Serif',
+    'caps': True,             # big word in CAPITALS
     'bold': False,
-    'letter_size': 14.0,      # text height in mm; the whole cloud scales with it
+    'letter_size': 14.0,      # big word height in mm; the whole cloud scales with it
+    'serif_bolden': 0.15,     # thicken the big word's thin lines
+    'script': '',             # script word (blank = same as the big word)
+    'script_font': 'Mint Lemon Signature',
+    'script_scale': 0.8,      # script size compared with the big word
+    'script_y': -0.3,         # move script up (+) / down (-), x letter size
+    'script_angle': 6.0,      # tilt of the script in degrees
+    'script_raise': 1.0,      # how much higher the script stands than the big word
     'thickness': 4.0,         # cloud thickness
     'natural': 0.75,          # 0 = neat and even, 1 = wild and lopsided
     'style': 1,               # change for a different cloud shape
@@ -38,13 +51,14 @@ DEFAULTS = {
     'pocket_depth': 1.0,      # how deep the name sinks in
     'letter_thickness': 2.2,  # total letter height (above pocket = stands proud)
     'clearance': 0.15,        # gap per side so the letters drop in
-    'bolden': 0.3,            # thicken thin letters (mm added around each letter)
+    'bolden': 0.3,            # thicken the script letters (mm added around each letter)
     'hole_side': 'Left',      # Left / Right / None
     'hole_diameter': 5.0,
     'hole_wall': 2.5,
     'layout': 'Print layout (letters beside cloud)',
 }
 LAYOUTS = ['Print layout (letters beside cloud)', 'Assembled (letters in pocket)']
+MODES = ['Duo: big word + script on top', 'One font only']
 
 # ---------------------------------------------------------------------------
 #  Cloud shape maths (no Fusion calls, all lengths in the same unit)
@@ -270,6 +284,10 @@ def _fillet(root, edges, radius):
 def _move(root, bodies, dx, dy, dz):
     m = adsk.core.Matrix3D.create()
     m.translation = adsk.core.Vector3D.create(dx, dy, dz)
+    _move_matrix(root, bodies, m)
+
+
+def _move_matrix(root, bodies, m):
     feats = root.features.moveFeatures
     coll = _collection(bodies)
     try:
@@ -278,6 +296,55 @@ def _move(root, bodies, dx, dy, dz):
     except Exception:
         mi = feats.createInput(coll, m)
     feats.add(mi)
+
+
+def _overlaps(body, others):
+    a = _bbox_of([body])
+    for o in others:
+        b = _bbox_of([o])
+        if a[0] < b[3] and b[0] < a[3] and a[1] < b[4] and b[1] < a[4]:
+            return True
+    return False
+
+
+def _cut_with_gap(root, targets, tools, gap):
+    """Cut tools (grown by gap) out of each target, keeping the tools.
+    Returns False if the gap could not be added (the cut still happens)."""
+    grown = _offset_faces(root, _side_faces(tools), gap) if gap > 0 else True
+    for t in targets:
+        ci = root.features.combineFeatures.createInput(t, _collection(tools))
+        ci.operation = adsk.fusion.FeatureOperations.CutFeatureOperation
+        ci.isKeepToolBodies = True
+        try:
+            root.features.combineFeatures.add(ci)
+        except Exception:
+            pass                    # tool didn't touch this target
+    if grown and gap > 0:
+        return _offset_faces(root, _side_faces(tools), -gap)
+    return grown
+
+
+def _make_text(root, plane, words, font, size, y, height, bold, prefix, notes):
+    """Write words centred at (0, y) on plane and extrude them into bodies."""
+    tsk = root.sketches.add(plane)
+    tsk.name = prefix
+    ti = tsk.sketchTexts.createInput2(words, size)
+    ti.setAsMultiLine(_p3(-100, y - size * 2), _p3(100, y + size * 2),
+                      adsk.core.HorizontalAlignments.CenterHorizontalAlignment,
+                      adsk.core.VerticalAlignments.MiddleVerticalAlignment, 0)
+    ti.fontName = font
+    if bold:
+        ti.textStyle = adsk.fusion.TextStyles.TextStyleBold
+    text = tsk.sketchTexts.add(ti)
+    if text.fontName != font:
+        notes.append('Font "%s" was not found, Fusion used "%s". Check the exact font '
+                     'name in Fusion\'s own Text tool.' % (font, text.fontName))
+    ext = root.features.extrudeFeatures.addSimple(
+        text, _vi(height), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
+    bodies = [ext.bodies.item(i) for i in range(ext.bodies.count)]
+    for i, b in enumerate(bodies):
+        b.name = '%s %d' % (prefix, i + 1)
+    return bodies
 
 
 # ---------------------------------------------------------------------------
@@ -296,7 +363,7 @@ def build(p):
     z_base = T - p['pocket_depth']            # bottom of the pocket
     s = p['letter_size']
 
-    # 1. The name, on a plane at the bottom of the pocket
+    # 1. The words, on a plane at the bottom of the pocket
     planes = root.constructionPlanes
     pi = planes.createInput()
     pi.setByOffset(root.xYConstructionPlane, _vi(z_base))
@@ -304,32 +371,31 @@ def build(p):
     text_plane.name = 'Name plane'
     text_plane.isLightBulbOn = False
 
-    tsk = root.sketches.add(text_plane)
-    tsk.name = 'Name'
-    ti = tsk.sketchTexts.createInput2(p['name'], s)
-    ti.setAsMultiLine(_p3(-100, -s * 2), _p3(100, s * 2),
-                      adsk.core.HorizontalAlignments.CenterHorizontalAlignment,
-                      adsk.core.VerticalAlignments.MiddleVerticalAlignment, 0)
-    ti.fontName = p['font']
-    if p['bold']:
-        ti.textStyle = adsk.fusion.TextStyles.TextStyleBold
-    text = tsk.sketchTexts.add(ti)
-    if text.fontName != p['font']:
-        notes.append('Font "%s" was not found, Fusion used "%s". Check the exact font '
-                     'name in Fusion\'s own Text tool.' % (p['font'], text.fontName))
-
-    ext = root.features.extrudeFeatures.addSimple(
-        text, _vi(p['letter_thickness']), adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
-    letters = [ext.bodies.item(i) for i in range(ext.bodies.count)]
-    for i, b in enumerate(letters):
-        b.name = 'Letter %d' % (i + 1)
+    duo = p['style_mode'] == MODES[0]
+    big = p['name'].upper() if (duo and p['caps']) else p['name']
+    letters = _make_text(root, text_plane, big, p['font'], s, 0.0,
+                         p['letter_thickness'], p['bold'], 'Letter', notes)
+    script = []
+    if duo:
+        script = _make_text(root, text_plane, p['script'] or p['name'], p['script_font'],
+                            s * p['script_scale'], s * p['script_y'],
+                            p['letter_thickness'] + p['script_raise'], False, 'Script', notes)
+        if abs(p['script_angle']) > 0.01 and script:
+            sb = _bbox_of(script)
+            m = adsk.core.Matrix3D.create()
+            m.setToRotation(math.radians(p['script_angle']), adsk.core.Vector3D.create(0, 0, 1),
+                            _p3((sb[0] + sb[3]) / 2, (sb[1] + sb[4]) / 2, z_base))
+            _move_matrix(root, script, m)
 
     # 2. Thicken thin letters
-    if p['bolden'] > 0 and not _offset_faces(root, _side_faces(letters), p['bolden']):
-        notes.append('Could not thicken the letters (bolden). Try Bold, or a larger size.')
+    big_bolden = p['serif_bolden'] if duo else p['bolden']
+    if big_bolden > 0 and not _offset_faces(root, _side_faces(letters), big_bolden):
+        notes.append('Could not thicken the big letters. Try Bold, or a larger size.')
+    if script and p['bolden'] > 0 and not _offset_faces(root, _side_faces(script), p['bolden']):
+        notes.append('Could not thicken the script letters.')
 
-    # 3. Measure the real name
-    bb = _bbox_of(letters)
+    # 3. Measure the real words
+    bb = _bbox_of(letters + script)
     cx, cy = (bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2
     tw, th = bb[3] - bb[0], (bb[4] - bb[1]) / 2
     lay = cloud_layout(p, tw, th)
@@ -398,27 +464,32 @@ def build(p):
         hi.participantBodies = [cloud]
         root.features.extrudeFeatures.add(hi)
 
-    # 8. Pocket: cut with the letters grown by the clearance, then shrink them back
+    # 8. Pocket: cut with every letter grown by the clearance, then shrink back
     clr = p['clearance']
-    grown = _offset_faces(root, _side_faces(letters), clr)
-    ci = root.features.combineFeatures.createInput(cloud, _collection(letters))
-    ci.operation = adsk.fusion.FeatureOperations.CutFeatureOperation
-    ci.isKeepToolBodies = True
-    root.features.combineFeatures.add(ci)
-    if grown:
-        if not _offset_faces(root, _side_faces(letters), -clr):
-            notes.append('Could not shrink the letters back: they are %.2f mm too big for the '
-                         'pocket. Use Press Pull on their sides, or X-Y contour compensation '
-                         'in Bambu Studio.' % (clr * 10))
-    elif clr > 0:
+    allp = letters + script
+    if not _cut_with_gap(root, [cloud], allp, clr) and clr > 0:
         notes.append('Could not add the fit gap. In Bambu Studio give the letters '
                      'X-Y contour compensation of -%.2f mm.' % (clr * 10))
 
-    # 9. Lay the letters beside the cloud for printing
+    # 9. Duo: cut the script's shape out of the big letters so it drops through
+    if script:
+        targets = [b for b in letters if _overlaps(b, script)]
+        if targets and not _cut_with_gap(root, targets, script, clr):
+            notes.append('Could not add the fit gap between script and big letters: '
+                         'sand the script a little if it is tight.')
+        script_names = set(b.name for b in script)
+        letters = [b for b in root.bRepBodies
+                   if b.name != 'Cloud' and b.name not in script_names and b.isVisible]
+
+    # 10. Lay the letters beside the cloud for printing
     if p['layout'] == LAYOUTS[0]:
         lb = _bbox_of(letters)
         dy = (cy + lay['bottom']) - s * 0.8 - lb[4]
         _move(root, letters, 0, dy, -z_base)
+        if script:
+            sb = _bbox_of(script)
+            dy2 = (lb[1] + dy) - s * 0.8 - sb[4]
+            _move(root, script, 0, dy2, -z_base)
 
     app.activeViewport.fit()
     return lay, notes
@@ -439,13 +510,27 @@ class _CreatedHandler(adsk.core.CommandCreatedEventHandler):
             mm = lambda v: _vi(v / 10.0)
 
             inp.addTextBoxCommandInput('help', '', '<b>Cloud name keyring</b><br>'
-                                       'Type the name and the exact font name as it appears '
-                                       'in Fusion\'s Text tool. Any installed font works.', 3, True)
-            inp.addStringValueInput('name', 'Name', d['name'])
-            inp.addStringValueInput('font', 'Font', d['font'])
+                                       'Type font names exactly as they appear in '
+                                       'Fusion\'s Text tool. Any installed font works.', 3, True)
+            dd = inp.addDropDownCommandInput('style_mode', 'Lettering',
+                                             adsk.core.DropDownStyles.TextListDropDownStyle)
+            for opt in MODES:
+                dd.listItems.add(opt, opt == d['style_mode'])
+            inp.addStringValueInput('name', 'Big word / name', d['name'])
+            inp.addStringValueInput('font', 'Big word font', d['font'])
+            inp.addBoolValueInput('caps', 'Big word in CAPITALS (duo)', True, '', d['caps'])
             inp.addBoolValueInput('bold', 'Bold', True, '', d['bold'])
             inp.addValueInput('letter_size', 'Letter size', 'mm', mm(d['letter_size']))
-            inp.addValueInput('bolden', 'Thicken letters', 'mm', mm(d['bolden']))
+            inp.addValueInput('serif_bolden', 'Thicken big word (duo)', 'mm', mm(d['serif_bolden']))
+
+            g = inp.addGroupCommandInput('scriptg', 'Script on top (duo)').children
+            g.addStringValueInput('script', 'Script word (blank = same)', d['script'])
+            g.addStringValueInput('script_font', 'Script font', d['script_font'])
+            g.addFloatSpinnerCommandInput('script_scale', 'Script size (x big word)', '', 0.3, 2, 0.05, d['script_scale'])
+            g.addFloatSpinnerCommandInput('script_y', 'Script up / down', '', -1.5, 1.5, 0.05, d['script_y'])
+            g.addFloatSpinnerCommandInput('script_angle', 'Script tilt (degrees)', '', -45, 45, 1, d['script_angle'])
+            g.addValueInput('script_raise', 'Script stands higher by', 'mm', mm(d['script_raise']))
+            g.addValueInput('bolden', 'Thicken script', 'mm', mm(d['bolden']))
 
             g = inp.addGroupCommandInput('cloud', 'Cloud').children
             g.addValueInput('thickness', 'Thickness', 'mm', mm(d['thickness']))
@@ -495,10 +580,19 @@ class _ExecuteHandler(adsk.core.CommandEventHandler):
                 return inp.itemById(i).value
 
             p = {
+                'style_mode': inp.itemById('style_mode').selectedItem.name,
                 'name': val('name').strip() or 'Name',
                 'font': val('font').strip(),
+                'caps': val('caps'),
                 'bold': val('bold'),
                 'letter_size': val('letter_size'),
+                'serif_bolden': val('serif_bolden'),
+                'script': val('script').strip(),
+                'script_font': val('script_font').strip(),
+                'script_scale': val('script_scale'),
+                'script_y': val('script_y'),
+                'script_angle': val('script_angle'),
+                'script_raise': val('script_raise'),
                 'bolden': val('bolden'),
                 'thickness': val('thickness'),
                 'natural': val('natural'),

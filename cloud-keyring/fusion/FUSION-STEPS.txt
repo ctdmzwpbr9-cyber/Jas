@@ -27,8 +27,18 @@ What it does
 3. RUN IT (every time)
    Scripts and Add-Ins > CloudNameKeyring > Run.
    A new design opens with the dialog. Main settings:
-     Name ........... the name to print
-     Font ........... e.g. Mint Lemon Signature   (exact spelling)
+     Lettering ...... "Duo: big word + script on top" (Mint Lemon style)
+                      or "One font only"
+     Big word / name  the name to print
+     Big word font .. e.g. Mint Lemon Serif      (exact spelling)
+     CAPITALS ....... big word in capitals (duo)
+   Script on top (duo) group:
+     Script word .... blank = same as the name (or e.g. a surname)
+     Script font .... e.g. Mint Lemon Signature
+     Script size .... 0.8 = 80% of the big word
+     Script up/down . -0.3 = slightly below the middle of the big word
+     Script tilt .... 6 degrees, rising to the right (0 = straight)
+     Stands higher .. 1 mm taller than the big word so it sits on top
      Letter size .... 14 mm is a good start
      Cloud style .... 1-50, a different random cloud shape for each number
      Natural ........ 0 = tidy, 1 = very lumpy
@@ -46,6 +56,12 @@ What it does
    one colour to the cloud and another to the letters.
 
 5. PRINT AND GLUE
+   Duo style prints 3 parts: the cloud, the big letters (with the script's
+   shape cut out of them) and the script. Glue the big letters into the
+   pocket first, then drop the script into the cut-out - it goes right
+   down to the pocket floor and stands 1 mm above the big letters.
+   Great in 3 colours, e.g. blue cloud, white big word, pink script.
+
    Cloud flat side down. Letters flat side down. 0.2 mm layers.
    Push the letters into the pocket with a dot of superglue.
    Too tight? Re-run with Fit clearance 0.2-0.25.

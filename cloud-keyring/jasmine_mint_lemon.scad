@@ -31,8 +31,8 @@ hole_d      = 5;
 script_text = "\uE012asmin\uE009";
 
 module big2d()
-    offset(delta = 0.15)
-        text("Jasmine", size = big_size, font = "Mint Lemon Serif",
+    offset(r = 0.6)   // boldness: bigger = bolder (0.15 = normal)
+        text("Jasmine", size = big_size, font = "Mint Lemon Serif", spacing = 1.06,
              halign = "center", valign = "center");
 
 module script2d()

@@ -37,19 +37,21 @@ swashes = true;
 
 /* [Look] */
 // Size of the big word in mm. The whole keyring scales with it.
-big_size = 13; // [8:0.5:25]
+big_size = 16; // [8:0.5:25]
 // How bold the big word is (mm added around each letter). 0.15 = normal font.
 boldness = 0.6; // [0:0.05:1.2]
 // Space between the big letters (raise it if bold letters run together)
 big_spacing = 1.06; // [0.9:0.01:1.3]
 // Size of the script compared with the big word
-script_scale = 0.7; // [0.4:0.05:1.2]
+script_scale = 0.75; // [0.4:0.05:1.2]
 // Move the script up (+) or down (-) in mm
 script_up = -0.5; // [-8:0.25:8]
 // Thicken the script so the thin pen lines print (mm added around)
 script_bolden = 0.3; // [0.1:0.05:0.8]
 
 /* [Cloud] */
+// How puffy the cloud is around the words. Smaller = words fill more of the cloud.
+cloud_puffiness = 0.7; // [0.4:0.05:1.2]
 // Thickness of the cloud in mm
 cloud_thickness = 4; // [2:0.2:10]
 // Change this number for a different cloud shape
@@ -196,7 +198,7 @@ module script2d()
 // ---------------------------------------------------------------------
 //  Cloud layout: the same puff maths as the main cloud keyring
 // ---------------------------------------------------------------------
-s     = big_size;
+s     = big_size * cloud_puffiness;   // puff size (the words can be bigger than this)
 tw    = max(s, big_w, script_w) + length_adjust;
 half  = tw / 2;
 th    = max(big_h / 2, abs(script_up) + script_h / 2);

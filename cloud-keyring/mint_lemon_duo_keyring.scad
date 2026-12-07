@@ -46,6 +46,8 @@ big_spacing = 1.06; // [0.9:0.01:1.3]
 script_scale = 0.75; // [0.4:0.05:1.2]
 // Move the script up (+) or down (-) in mm
 script_up = -0.5; // [-8:0.25:8]
+// Move both words up (+) or down (-) in the cloud, in mm. 0 = middle of the cloud.
+words_nudge = 0; // [-10:0.5:10]
 // Thicken the script so the thin pen lines print (mm added around)
 script_bolden = 0.3; // [0.1:0.05:0.8]
 
@@ -95,6 +97,7 @@ $fn = 48;
 eps = 0.01;
 SERIF = "Mint Lemon Serif";
 SIG   = "Mint Lemon Signature";
+centre_strength = 0.8;   // how far to move the words to the cloud's middle
 K = 1.389;   // OpenSCAD text size -> font em size, for these two fonts
 
 // ---------------------------------------------------------------------
@@ -186,12 +189,12 @@ script_h = (script_box[2] - script_box[1]) * K * script_size + 2 * script_bolden
 //  The two words (both centred; the script can be moved up or down)
 // ---------------------------------------------------------------------
 module big2d()
-    offset(r = boldness)
+    translate([0, words_up]) offset(r = boldness)
         text(name, size = big_size, font = SERIF, spacing = big_spacing,
              halign = "center", valign = "center");
 
 module script2d()
-    translate([0, script_up]) offset(r = script_bolden)
+    translate([0, words_up + script_up]) offset(r = script_bolden)
         text(script_text, size = script_size, font = SIG,
              halign = "center", valign = "center");
 
@@ -296,6 +299,13 @@ hlobe_dx = max(end_x[hk] + end_r[hk] * 0.45,
                max(half, max(big_w, script_w) / 2) + gap + hlobe_r - hole_wall);
 hole_dx  = hlobe_dx - hlobe_r + hole_wall + hole_r;
 hlobe_y  = end_y[hk] + s * 0.04;
+
+// the words sit in the middle of the cloud as you see it (the top puffs
+// are taller than the bottom ones, so the middle is a little higher)
+cloud_top = max([for (i = [0 : n_top - 1]) top_y[i] + top_r[i]]);
+cloud_bot = min(concat([for (i = [0 : n_bot - 1]) bot_y[i] - bot_r[i]],
+                       [for (k = [0, 1]) end_y[k] - end_r[k]]));
+words_up  = centre_strength * (cloud_top + cloud_bot) / 2 + words_nudge;
 
 module puff(x, y, r) translate([x, y]) circle(r = r);
 

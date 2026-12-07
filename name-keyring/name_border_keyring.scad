@@ -38,8 +38,8 @@ base_height = 3; // [1:0.2:8]
 letter_height = 1.2; // [0:0.2:5]
 
 /* [Icon (SVG)] */
-// SVG file in the same folder, e.g. heart.svg (leave blank for no icon)
-svg_file = "heart.svg";
+// SVG file, e.g. heart.svg, or y2k-icons/smiley.svg from the icons folder (blank = no icon)
+svg_file = "y2k-icons/sparkle.svg";
 // Put the icon before or after the name (the keyring loop goes on that end)
 svg_side = "left"; // [left, right]
 // Icon height (mm)
@@ -50,6 +50,8 @@ svg_gap = 2; // [-5:0.25:10]
 svg_up = 0; // [-20:0.25:20]
 // Turn the icon (degrees)
 svg_rotate = 0; // [-180:5:180]
+// Thicken thin parts of the icon so they print (mm added around)
+svg_bolden = 0.2; // [0:0.05:1]
 
 /* [Keyring hole] */
 // Add a keyring loop on the left
@@ -82,7 +84,7 @@ module letters2d()
 icon_x = (right ? 1 : -1) * (svg_gap + svg_size / 2);   // icon centre
 module icon2d()
     if (has_icon)
-        translate([icon_x, svg_up]) rotate(svg_rotate)
+        translate([icon_x, svg_up]) rotate(svg_rotate) offset(r = svg_bolden)
             resize([0, svg_size], auto = true) import(svg_file, center = true);
 
 module words2d() { letters2d(); icon2d(); }

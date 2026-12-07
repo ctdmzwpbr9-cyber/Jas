@@ -293,7 +293,7 @@ hk       = hole_side == "right" ? 1 : 0;   // which end puff it joins
 gap      = s * 0.25;                    // clear space between hole and name
 hlobe_r  = max(s * 0.62, hole_r + hole_wall);
 hlobe_dx = max(end_x[hk] + end_r[hk] * 0.45,
-               half + gap + hlobe_r - hole_wall);
+               max(half, max(big_w, script_w) / 2) + gap + hlobe_r - hole_wall);
 hole_dx  = hlobe_dx - hlobe_r + hole_wall + hole_r;
 hlobe_y  = end_y[hk] + s * 0.04;
 

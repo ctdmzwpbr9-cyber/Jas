@@ -1,24 +1,26 @@
 // =====================================================================
 //  Name keyring with an offset border  -  customisable
 //
-//  Put RetroKids.ttf (your font file) in the SAME folder as this file.
+//  Put RetroScript.ttf (your font file) in the SAME folder as this file.
 //  If your file has a different name, change the "use <...>" line below.
 //  Change settings in the Customizer (Window > Customizer), press F6,
 //  then File > Export > STL.  Export "border" and "letters" separately
 //  for two colours, or "all" for one piece.
 // =====================================================================
 
-use <RetroKids.ttf>
+use <RetroScript.ttf>
 
 /* [Name] */
 // The name
 name = "Mia";
 // Font name exactly as in Help > Font List
-font = "Retro Kids";
+font = "Retro Script";
 // Letter size in mm
 letter_size = 16; // [6:0.5:40]
 // Space between letters (1 = normal)
 letter_spacing = 1.0; // [0.8:0.01:1.5]
+// Thicken thin script letters so they print (mm added around each letter)
+letter_bolden = 0.3; // [0:0.05:1]
 
 /* [Border] */
 // How far the border sticks out around the letters (mm)
@@ -52,7 +54,7 @@ $fn = 64;
 // The text starts at x = 0, so the keyring hole can sit just left of it
 // without needing to measure the name.
 module letters2d()
-    text(name, size = letter_size, font = font, spacing = letter_spacing,
+    offset(r = letter_bolden) text(name, size = letter_size, font = font, spacing = letter_spacing,
          halign = "left", valign = "center");
 
 hole_r  = hole_diameter / 2;

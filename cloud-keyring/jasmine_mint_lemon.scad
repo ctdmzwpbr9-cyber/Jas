@@ -28,7 +28,7 @@ gap         = 0.15;    // fit gap per side
 hole_d      = 5;
 
 // "jasmine" with the swash j (tail left) and swash e (tail right)
-script_text = "asmin";
+script_text = "\uE012asmin\uE009";
 
 module big2d()
     offset(delta = 0.15)
